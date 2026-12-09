@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAKHO OTC AI ENGINE</title>
+<style>
+body {
+  margin:0; padding:20px; background:#101827;
+  color:white; font-family:Arial,sans-serif;
+}
+h1 {color:#35d58a;text-align:center;font-size:25px}
+.card {
+  background:#1d293b;padding:20px;margin:15px 0;
+  border-radius:14px;
+}
+select,button {
+  padding:14px;border:0;border-radius:8px;
+  font-size:16px;margin:5px;
+}
+select {background:#34445b;color:white}
+button {background:#238b57;color:white}
+.status {text-align:center;font-size:22px;font-weight:bold}
+.muted {color:#aab8ca;text-align:center}
+.signal {
+  font-size:35px;text-align:center;font-weight:bold;
+  padding:25px;
+}
+.green {color:#36df87}
+.red {color:#ff514f}
+.yellow {color:#ffd34f}
+</style>
+</head>
+<body>
+
+<h1>SAKHO OTC AI ENGINE</h1>
+<p class="muted">Manual Trading Signal Dashboard</p>
+
+<div class="card">
+<h3>MARKET SETTINGS</h3>
+<p>Pair</p>
+<select id="pair">
+<option>EUR/USD OTC</option>
+</select>
+
+<p>Analysis Mode</p>
+<select id="mode">
+<option>5 Seconds</option>
+<option>1 Minute</option>
+<option>5 Minutes</option>
+</select>
+</div>
+
+<div class="card">
+<h3>ENGINE STATUS</h3>
+<div class="status yellow" id="status">WAITING FOR DATA</div>
+<p class="muted">Live market feed: Not connected</p>
+</div>
+
+<div class="card">
+<h3>TRADING SIGNAL</h3>
+<div class="signal yellow" id="signal">HOLD</div>
+<p class="muted">No verified market data available</p>
+</div>
+
+<div class="card">
+<h3>ENGINE SETTINGS</h3>
+<p>Minimum score: 80 / 100</p>
+<p>Minimum score gap: 10</p>
+<p>Martingale: OFF</p>
+<p>Automatic trading: OFF</p>
+</div>
+
+<div class="card">
+<h3>TRADE HISTORY</h3>
+<p id="history">No trades recorded.</p>
+</div>
+
+<p class="muted">SAKHO ENGINE — Manual execution only</p>
+
+</body>
+</html>
