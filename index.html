@@ -1,69 +1,95 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SAKHO OTC AI ENGINE</title>
+
 <style>
-body {
-  margin:0; padding:20px; background:#101827;
-  color:white; font-family:Arial,sans-serif;
+*{box-sizing:border-box}
+body{
+  margin:0;padding:16px;
+  background:#101827;color:white;
+  font-family:Arial,sans-serif
 }
-h1 {color:#35d58a;text-align:center;font-size:25px}
-.card {
-  background:#1d293b;padding:20px;margin:15px 0;
-  border-radius:14px;
+h1{text-align:center;color:#35d58a;font-size:25px}
+.subtitle{text-align:center;color:#aab8ca}
+.card{
+  background:#1d293b;
+  padding:18px;margin:14px 0;
+  border-radius:13px
 }
-select,button {
-  padding:14px;border:0;border-radius:8px;
-  font-size:16px;margin:5px;
+h3{color:#35d58a;margin-top:0}
+label{display:block;margin:12px 0 6px}
+select,button{
+  width:100%;padding:14px;
+  border:0;border-radius:8px;
+  font-size:16px;margin:5px 0
 }
-select {background:#34445b;color:white}
-button {background:#238b57;color:white}
-.status {text-align:center;font-size:22px;font-weight:bold}
-.muted {color:#aab8ca;text-align:center}
-.signal {
-  font-size:35px;text-align:center;font-weight:bold;
-  padding:25px;
+select{background:#34445b;color:white}
+button{background:#238b57;color:white;font-weight:bold}
+.status,.signal{
+  text-align:center;font-weight:bold;
+  padding:18px;border-radius:10px
 }
-.green {color:#36df87}
-.red {color:#ff514f}
-.yellow {color:#ffd34f}
+.signal{font-size:30px}
+.green{background:#174c35;color:#36df87}
+.red{background:#55252c;color:#ff514f}
+.yellow{background:#554b20;color:#ffd34f}
+.small{color:#aab8ca;font-size:13px}
+.row{display:flex;gap:10px}
+.row button{flex:1}
 </style>
 </head>
+
 <body>
 
 <h1>SAKHO OTC AI ENGINE</h1>
-<p class="muted">Manual Trading Signal Dashboard</p>
+<p class="subtitle">Manual Trading Signal Dashboard</p>
 
 <div class="card">
 <h3>MARKET SETTINGS</h3>
-<p>Pair</p>
+
+<label>Trading Pair</label>
 <select id="pair">
 <option>EUR/USD OTC</option>
 </select>
 
-<p>Analysis Mode</p>
+<label>Analysis Mode</label>
 <select id="mode">
-<option>5 Seconds</option>
-<option>1 Minute</option>
-<option>5 Minutes</option>
+<option value="5">5 Seconds</option>
+<option value="60">1 Minute</option>
+<option value="300">5 Minutes</option>
 </select>
+
+<p class="small">5-second mode monitors the dashboard.
+It does not create 5-second market data.</p>
 </div>
 
 <div class="card">
 <h3>ENGINE STATUS</h3>
-<div class="status yellow" id="status">WAITING FOR DATA</div>
-<p class="muted">Live market feed: Not connected</p>
+<div id="status" class="status yellow">
+WAITING FOR MARKET DATA
+</div>
+<p id="feed" class="small">
+Live OTC feed: NOT CONNECTED
+</p>
 </div>
 
 <div class="card">
 <h3>TRADING SIGNAL</h3>
-<div class="signal yellow" id="signal">HOLD</div>
-<p class="muted">No verified market data available</p>
+<div id="signal" class="signal yellow">HOLD</div>
+<p id="reason" class="small">
+No verified live market data. No trade signal generated.
+</p>
 </div>
 
 <div class="card">
 <h3>ENGINE SETTINGS</h3>
+<p>EMA: 20 / 50 / 200</p>
+<p>RSI: 14</p>
+<p>ADX: 14</p>
+<p>MACD: 12 / 26 / 9</p>
 <p>Minimum score: 80 / 100</p>
 <p>Minimum score gap: 10</p>
 <p>Martingale: OFF</p>
@@ -71,11 +97,84 @@ button {background:#238b57;color:white}
 </div>
 
 <div class="card">
-<h3>TRADE HISTORY</h3>
-<p id="history">No trades recorded.</p>
+<h3>MONITOR</h3>
+<p>Selected mode: <strong id="modeName">5 Seconds</strong></p>
+<p>Dashboard refresh: <strong id="timer">5</strong> seconds</p>
+<button onclick="refreshEngine()">REFRESH STATUS</button>
 </div>
 
-<p class="muted">SAKHO ENGINE — Manual execution only</p>
+<div class="card">
+<h3>TRADE HISTORY</h3>
+<div id="history">No trades recorded.</div>
+</div>
+
+<div class="card">
+<h3>MANUAL TRADE RECORD</h3>
+<div class="row">
+<button onclick="record('BUY')">BUY WIN</button>
+<button style="background:#c93636"
+onclick="record('SELL')">SELL WIN</button>
+</div>
+<button style="background:#555"
+onclick="record('LOSS')">RECORD LOSS</button>
+<p class="small">These buttons record your manual results.
+They do not execute trades.</p>
+</div>
+
+<script>
+let history = [];
+let seconds = 5;
+
+const mode = document.getElementById("mode");
+
+function refreshEngine(){
+ document.getElementById("status").textContent =
+ "WAITING FOR VERIFIED DATA";
+
+ document.getElementById("signal").textContent = "HOLD";
+
+ document.getElementById("reason").textContent =
+ "No verified OTC price feed. BUY and SELL signals are disabled.";
+
+ document.getElementById("feed").textContent =
+ "Live OTC feed: NOT CONNECTED";
+}
+
+function updateMode(){
+ let value = Number(mode.value);
+
+ document.getElementById("modeName").textContent =
+ value === 5 ? "5 Seconds" :
+ value === 60 ? "1 Minute" : "5 Minutes";
+
+ seconds = value;
+ refreshEngine();
+}
+
+function record(result){
+ let time = new Date().toLocaleTimeString();
+
+ history.unshift(time + " — " + result);
+
+ document.getElementById("history").innerHTML =
+ history.map(x => "<p>" + x + "</p>").join("");
+}
+
+mode.addEventListener("change",updateMode);
+
+setInterval(function(){
+ seconds--;
+
+ if(seconds <= 0){
+   refreshEngine();
+   seconds = Number(mode.value);
+ }
+
+ document.getElementById("timer").textContent = seconds;
+},1000);
+
+updateMode();
+</script>
 
 </body>
 </html>
