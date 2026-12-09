@@ -26,5 +26,8 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run 5S tests
-        run: |
+        run: |      - name: Test OTCharts API
+        env:
+          OTCHARTS_API_KEY: ${{ secrets.OTCHARTS_API_KEY }}
+        run: python check_otcharts.py
           python -m unittest test_5s.py -v
