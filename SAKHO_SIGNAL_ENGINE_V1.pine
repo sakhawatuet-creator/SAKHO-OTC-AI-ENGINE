@@ -1,0 +1,99 @@
+//@version=6
+indicator("SAKHO AI SIGNAL ENGINE V1.0", overlay=true, max_labels_count=500)
+
+// SETTINGS
+emaFastLength = input.int(20, "EMA Fast")
+emaMidLength = input.int(50, "EMA Medium")
+emaSlowLength = input.int(200, "EMA Trend")
+
+rsiLength = input.int(14, "RSI Length")
+adxLength = input.int(14, "ADX Length")
+adxSmooth = input.int(14, "ADX Smoothing")
+
+buyThreshold = input.int(80, "BUY Threshold")
+sellThreshold = input.int(80, "SELL Threshold")
+minimumGap = input.int(10, "Minimum Score Gap")
+adxMinimum = input.float(18, "Minimum ADX")
+
+// EMA
+ema20 = ta.ema(close, emaFastLength)
+ema50 = ta.ema(close, emaMidLength)
+ema200 = ta.ema(close, emaSlowLength)
+
+plot(ema20, "EMA 20", color=color.aqua)
+plot(ema50, "EMA 50", color=color.orange)
+plot(ema200, "EMA 200", color=color.purple, linewidth=2)
+
+// RSI
+rsiValue = ta.rsi(close, rsiLength)
+
+// MACD
+[macdLine, signalLine, histogram] = ta.macd(close, 12, 26, 9)
+
+// ADX
+[plusDI, minusDI, adxValue] = ta.dmi(adxLength, adxSmooth)
+
+// BUY SCORE
+buyEMA = ema20 > ema50 and ema50 > ema200 ? 30 : 0
+buyPrice = close > ema20 ? 10 : 0
+buyRSI = rsiValue > 55 ? 20 : 0
+buyMACD = macdLine > signalLine ? 20 : 0
+buyADX = adxValue >= adxMinimum and plusDI > minusDI ? 20 : 0
+
+buyScore = buyEMA + buyPrice + buyRSI + buyMACD + buyADX
+
+// SELL SCORE
+sellEMA = ema20 < ema50 and ema50 < ema200 ? 30 : 0
+sellPrice = close < ema20 ? 10 : 0
+sellRSI = rsiValue < 45 ? 20 : 0
+sellMACD = macdLine < signalLine ? 20 : 0
+sellADX = adxValue >= adxMinimum and minusDI > plusDI ? 20 : 0
+
+sellScore = sellEMA + sellPrice + sellRSI + sellMACD + sellADX
+
+// SIGNALS
+buyCondition = buyScore >= buyThreshold and buyScore - sellScore >= minimumGap
+sellCondition = sellScore >= sellThreshold and sellScore - buyScore >= minimumGap
+
+buySignal = buyCondition and barstate.isconfirmed
+sellSignal = sellCondition and barstate.isconfirmed
+
+newBuy = buySignal and not buySignal[1]
+newSell = sellSignal and not sellSignal[1]
+
+// CHART LABELS
+plotshape(newBuy, title="SAKHO BUY", style=shape.labelup, location=location.belowbar, color=color.green, text="BUY", textcolor=color.white)
+
+plotshape(newSell, title="SAKHO SELL", style=shape.labeldown, location=location.abovebar, color=color.red, text="SELL", textcolor=color.white)
+
+// DASHBOARD
+var table dashboard = table.new(position.top_right, 2, 7, border_width=1)
+
+if barstate.islast
+    signalText = buyCondition ? "BUY" : sellCondition ? "SELL" : "HOLD"
+    signalColor = buyCondition ? color.green : sellCondition ? color.red : color.gray
+
+    table.cell(dashboard, 0, 0, "SAKHO AI", bgcolor=color.black, text_color=color.white)
+    table.cell(dashboard, 1, 0, "V1.0", bgcolor=color.black, text_color=color.white)
+
+    table.cell(dashboard, 0, 1, "SIGNAL")
+    table.cell(dashboard, 1, 1, signalText, bgcolor=signalColor, text_color=color.white)
+
+    table.cell(dashboard, 0, 2, "BUY SCORE")
+    table.cell(dashboard, 1, 2, str.tostring(buyScore) + "/100")
+
+    table.cell(dashboard, 0, 3, "SELL SCORE")
+    table.cell(dashboard, 1, 3, str.tostring(sellScore) + "/100")
+
+    table.cell(dashboard, 0, 4, "RSI")
+    table.cell(dashboard, 1, 4, str.tostring(rsiValue, "#.##"))
+
+    table.cell(dashboard, 0, 5, "ADX")
+    table.cell(dashboard, 1, 5, str.tostring(adxValue, "#.##"))
+
+    table.cell(dashboard, 0, 6, "TIMEFRAME")
+    table.cell(dashboard, 1, 6, timeframe.period)
+
+// ALERTS
+alertcondition(newBuy, "SAKHO BUY ALERT", "SAKHO BUY signal")
+alertcondition(newSell, "SAKHO SELL ALERT", "SAKHO SELL signal")
