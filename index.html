@@ -2,178 +2,439 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SAKHO OTC AI ENGINE</title>
 
 <style>
-*{box-sizing:border-box}
-body{
-  margin:0;padding:16px;
-  background:#101827;color:white;
-  font-family:Arial,sans-serif
+* {
+    box-sizing: border-box;
 }
-h1{text-align:center;color:#35d58a;font-size:25px}
-.subtitle{text-align:center;color:#aab8ca}
-.card{
-  background:#1d293b;
-  padding:18px;margin:14px 0;
-  border-radius:13px
+
+body {
+    margin: 0;
+    padding: 18px;
+    background: #101827;
+    color: white;
+    font-family: Arial, sans-serif;
 }
-h3{color:#35d58a;margin-top:0}
-label{display:block;margin:12px 0 6px}
-select,button{
-  width:100%;padding:14px;
-  border:0;border-radius:8px;
-  font-size:16px;margin:5px 0
+
+.container {
+    max-width: 750px;
+    margin: auto;
 }
-select{background:#34445b;color:white}
-button{background:#238b57;color:white;font-weight:bold}
-.status,.signal{
-  text-align:center;font-weight:bold;
-  padding:18px;border-radius:10px
+
+header {
+    text-align: center;
+    padding: 20px 5px;
 }
-.signal{font-size:30px}
-.green{background:#174c35;color:#36df87}
-.red{background:#55252c;color:#ff514f}
-.yellow{background:#554b20;color:#ffd34f}
-.small{color:#aab8ca;font-size:13px}
-.row{display:flex;gap:10px}
-.row button{flex:1}
+
+h1 {
+    color: #62d394;
+    font-size: 29px;
+}
+
+.subtitle {
+    color: #aab8ca;
+    font-size: 17px;
+}
+
+.card {
+    background: #1d293b;
+    padding: 20px;
+    margin: 16px 0;
+    border-radius: 16px;
+}
+
+h2, h3 {
+    color: #62d394;
+    margin-top: 0;
+}
+
+label {
+    display: block;
+    margin: 16px 0 8px;
+}
+
+select, button {
+    width: 100%;
+    padding: 15px;
+    border: 0;
+    border-radius: 9px;
+    font-size: 16px;
+    margin: 5px 0;
+}
+
+select {
+    background: #39465e;
+    color: white;
+}
+
+button {
+    background: #238b57;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.5;
+}
+
+.stop {
+    background: #bd3e4b;
+}
+
+.refresh {
+    background: #315f9b;
+}
+
+.result {
+    text-align: center;
+    padding: 22px;
+    border-radius: 12px;
+    font-size: 30px;
+    font-weight: bold;
+    background: #554a22;
+    color: #ffdc63;
+}
+
+.green {
+    background: #174c37;
+    color: #62e49b;
+}
+
+.red {
+    background: #632b36;
+    color: #ff6977;
+}
+
+.yellow {
+    background: #554a22;
+    color: #ffdc63;
+}
+
+.small {
+    color: #aab8ca;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.status {
+    text-align: center;
+    padding: 17px;
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.grid button {
+    margin: 0;
+}
+
+.history-item {
+    border-bottom: 1px solid #39465e;
+    padding: 10px 0;
+    font-size: 14px;
+}
+
+footer {
+    text-align: center;
+    color: #8292a8;
+    font-size: 12px;
+    padding: 20px 0;
+}
 </style>
 </head>
 
 <body>
 
-<h1>SAKHO OTC AI ENGINE</h1>
-<p class="subtitle">Manual Trading Signal Dashboard</p>
+<div class="container">
+
+<header>
+    <h1>SAKHO OTC AI ENGINE</h1>
+    <div class="subtitle">Manual Trading Signal Dashboard</div>
+</header>
 
 <div class="card">
-<h3>MARKET SETTINGS</h3>
+    <h3>MARKET SETTINGS</h3>
 
-<label>Trading Pair</label>
-<select id="pair">
-<option>EUR/USD OTC</option>
-</select>
+    <label>Trading Pair</label>
+    <select id="pair">
+        <option value="EUR/USD OTC">EUR/USD OTC</option>
+    </select>
 
-<label>Analysis Mode</label>
-<select id="mode">
-<option value="5">5 Seconds</option>
-<option value="60">1 Minute</option>
-<option value="300">5 Minutes</option>
-</select>
+    <label>Analysis Mode</label>
+    <select id="mode">
+        <option value="5">5 Seconds</option>
+        <option value="60">1 Minute</option>
+        <option value="300">5 Minutes</option>
+    </select>
 
-<p class="small">5-second mode monitors the dashboard.
-It does not create 5-second market data.</p>
-</div>
-
-<div class="card">
-<h3>ENGINE STATUS</h3>
-<div id="status" class="status yellow">
-WAITING FOR MARKET DATA
-</div>
-<p id="feed" class="small">
-Live OTC feed: NOT CONNECTED
-</p>
+    <p class="small">
+        5-second mode refreshes the dashboard.
+        It does not create 5-second market candles.
+    </p>
 </div>
 
 <div class="card">
-<h3>TRADING SIGNAL</h3>
-<div id="signal" class="signal yellow">HOLD</div>
-<p id="reason" class="small">
-No verified live market data. No trade signal generated.
-</p>
+    <h3>ENGINE STATUS</h3>
+
+    <div id="status" class="status yellow">
+        ENGINE STOPPED
+    </div>
+
+    <p id="feed" class="small">
+        Live OTC feed: NOT CONNECTED
+    </p>
+
+    <p id="lastUpdate" class="small">
+        Last refresh: Not started
+    </p>
 </div>
 
 <div class="card">
-<h3>ENGINE SETTINGS</h3>
-<p>EMA: 20 / 50 / 200</p>
-<p>RSI: 14</p>
-<p>ADX: 14</p>
-<p>MACD: 12 / 26 / 9</p>
-<p>Minimum score: 80 / 100</p>
-<p>Minimum score gap: 10</p>
-<p>Martingale: OFF</p>
-<p>Automatic trading: OFF</p>
+    <h3>TRADING SIGNAL</h3>
+
+    <div id="signal" class="result yellow">
+        HOLD
+    </div>
+
+    <p id="reason" class="small">
+        No verified live OTC price feed.
+        BUY and SELL signals are disabled.
+    </p>
+
+    <p class="small">
+        Signal score: Not available
+    </p>
 </div>
 
 <div class="card">
-<h3>MONITOR</h3>
-<p>Selected mode: <strong id="modeName">5 Seconds</strong></p>
-<p>Dashboard refresh: <strong id="timer">5</strong> seconds</p>
-<button onclick="refreshEngine()">REFRESH STATUS</button>
+    <h3>ENGINE CONTROLS</h3>
+
+    <button id="startButton" onclick="startEngine()">
+        START ENGINE
+    </button>
+
+    <button class="stop" onclick="stopEngine()">
+        STOP ENGINE
+    </button>
+
+    <button class="refresh" onclick="refreshEngine()">
+        REFRESH NOW
+    </button>
+
+    <p class="small">
+        Refresh interval: <strong id="timer">5 seconds</strong>
+    </p>
+
+    <p class="small">
+        Countdown: <strong id="countdown">Stopped</strong>
+    </p>
 </div>
 
 <div class="card">
-<h3>TRADE HISTORY</h3>
-<div id="history">No trades recorded.</div>
+    <h3>ENGINE SETTINGS</h3>
+
+    <p>EMA: 20 / 50 / 200</p>
+    <p>RSI: 14</p>
+    <p>ADX: 14</p>
+    <p>MACD: 12 / 26 / 9</p>
+    <p>Minimum score: 80 / 100</p>
+    <p>Minimum score gap: 10</p>
+    <p>Martingale: OFF</p>
+    <p>Automatic trading: OFF</p>
 </div>
 
 <div class="card">
-<h3>MANUAL TRADE RECORD</h3>
-<div class="row">
-<button onclick="record('BUY')">BUY WIN</button>
-<button style="background:#c93636"
-onclick="record('SELL')">SELL WIN</button>
+    <h3>TRADE RESULT TRACKER</h3>
+
+    <p class="small">
+        Record the result of a trade you actually executed.
+    </p>
+
+    <div class="grid">
+        <button onclick="recordTrade('WIN')">WIN</button>
+        <button class="stop" onclick="recordTrade('LOSS')">LOSS</button>
+        <button class="refresh" onclick="recordTrade('REFUND')">
+            REFUND
+        </button>
+        <button class="stop" onclick="clearHistory()">
+            CLEAR HISTORY
+        </button>
+    </div>
+
+    <p id="statistics" class="small">
+        Trades: 0 | Wins: 0 | Losses: 0 | Refunds: 0
+    </p>
 </div>
-<button style="background:#555"
-onclick="record('LOSS')">RECORD LOSS</button>
-<p class="small">These buttons record your manual results.
-They do not execute trades.</p>
+
+<div class="card">
+    <h3>TRADE HISTORY</h3>
+    <div id="history" class="small">
+        No trades recorded.
+    </div>
+</div>
+
+<footer>
+    SAKHO OTC AI ENGINE<br>
+    Manual execution only | Martingale OFF
+</footer>
+
 </div>
 
 <script>
-let history = [];
-let seconds = 5;
+let engineTimer = null;
+let countdownTimer = null;
+let secondsRemaining = 5;
+
+let history = JSON.parse(
+    localStorage.getItem("sakhoTradeHistory") || "[]"
+);
 
 const mode = document.getElementById("mode");
 
-function refreshEngine(){
- document.getElementById("status").textContent =
- "WAITING FOR VERIFIED DATA";
-
- document.getElementById("signal").textContent = "HOLD";
-
- document.getElementById("reason").textContent =
- "No verified OTC price feed. BUY and SELL signals are disabled.";
-
- document.getElementById("feed").textContent =
- "Live OTC feed: NOT CONNECTED";
+function getInterval() {
+    return Number(mode.value);
 }
 
-function updateMode(){
- let value = Number(mode.value);
+function updateMode() {
+    const seconds = getInterval();
 
- document.getElementById("modeName").textContent =
- value === 5 ? "5 Seconds" :
- value === 60 ? "1 Minute" : "5 Minutes";
+    document.getElementById("timer").textContent =
+        seconds + " seconds";
 
- seconds = value;
- refreshEngine();
+    if (engineTimer) {
+        stopEngine();
+        startEngine();
+    }
 }
 
-function record(result){
- let time = new Date().toLocaleTimeString();
+function refreshEngine() {
+    document.getElementById("signal").textContent = "HOLD";
+    document.getElementById("signal").className = "result yellow";
 
- history.unshift(time + " — " + result);
+    document.getElementById("reason").textContent =
+        "No verified live OTC price feed. BUY and SELL signals are disabled.";
 
- document.getElementById("history").innerHTML =
- history.map(x => "<p>" + x + "</p>").join("");
+    document.getElementById("feed").textContent =
+        "Live OTC feed: NOT CONNECTED";
+
+    document.getElementById("lastUpdate").textContent =
+        "Last refresh: " + new Date().toLocaleTimeString();
+
+    document.getElementById("status").textContent =
+        engineTimer ? "MONITORING — DATA NOT CONNECTED" : "ENGINE STOPPED";
+
+    document.getElementById("status").className =
+        "status yellow";
 }
 
-mode.addEventListener("change",updateMode);
+function startEngine() {
+    if (engineTimer) return;
 
-setInterval(function(){
- seconds--;
+    secondsRemaining = getInterval();
 
- if(seconds <= 0){
-   refreshEngine();
-   seconds = Number(mode.value);
- }
+    document.getElementById("status").textContent =
+        "MONITORING — WAITING FOR VERIFIED DATA";
 
- document.getElementById("timer").textContent = seconds;
-},1000);
+    document.getElementById("startButton").disabled = true;
 
-updateMode();
+    refreshEngine();
+
+    engineTimer = setInterval(function() {
+        refreshEngine();
+        secondsRemaining = getInterval();
+    }, getInterval() * 1000);
+
+    countdownTimer = setInterval(function() {
+        secondsRemaining--;
+
+        if (secondsRemaining <= 0) {
+            secondsRemaining = getInterval();
+        }
+
+        document.getElementById("countdown").textContent =
+            secondsRemaining + " seconds";
+    }, 1000);
+}
+
+function stopEngine() {
+    clearInterval(engineTimer);
+    clearInterval(countdownTimer);
+
+    engineTimer = null;
+    countdownTimer = null;
+
+    document.getElementById("startButton").disabled = false;
+    document.getElementById("status").textContent = "ENGINE STOPPED";
+    document.getElementById("status").className = "status yellow";
+    document.getElementById("countdown").textContent = "Stopped";
+}
+
+function recordTrade(result) {
+    const entry = {
+        time: new Date().toLocaleString(),
+        pair: document.getElementById("pair").value,
+        mode: mode.options[mode.selectedIndex].text,
+        result: result
+    };
+
+    history.unshift(entry);
+
+    localStorage.setItem(
+        "sakhoTradeHistory",
+        JSON.stringify(history)
+    );
+
+    displayHistory();
+}
+
+function displayHistory() {
+    const area = document.getElementById("history");
+
+    if (history.length === 0) {
+        area.textContent = "No trades recorded.";
+    } else {
+        area.innerHTML = history.map(function(item) {
+            return `<div class="history-item">
+                ${item.time}<br>
+                ${item.pair} | ${item.mode}<br>
+                <strong>${item.result}</strong>
+            </div>`;
+        }).join("");
+    }
+
+    const wins = history.filter(x => x.result === "WIN").length;
+    const losses = history.filter(x => x.result === "LOSS").length;
+    const refunds = history.filter(x => x.result === "REFUND").length;
+
+    document.getElementById("statistics").textContent =
+        "Trades: " + history.length +
+        " | Wins: " + wins +
+        " | Losses: " + losses +
+        " | Refunds: " + refunds;
+}
+
+function clearHistory() {
+    if (!confirm("Delete all recorded trade history?")) return;
+
+    history = [];
+
+    localStorage.removeItem("sakhoTradeHistory");
+
+    displayHistory();
+}
+
+mode.addEventListener("change", updateMode);
+
+displayHistory();
+refreshEngine();
 </script>
 
 </body>
